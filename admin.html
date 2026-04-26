@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+  background:#081c15;
+  min-height:100vh;
+  font-family:'Outfit',sans-serif;
+  padding:2rem;
+}
+
+/* container */
+.dash{
+  max-width:1100px;
+  margin:auto;
+}
+
+/* header - CHANGED TO CENTER */
+.header{
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.title{
+  font-size:32px; /* Slightly larger for center focus */
+  font-weight:700;
+  color:#fff;
+}
+
+.title span{color:#95d45a}
+
+/* table */
+.tbl-wrap{
+  border:1px solid #1b4332;
+  border-radius:12px;
+  background:#0a2318;
+  overflow:hidden;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:15px;
+}
+
+th{
+  padding:14px;
+  text-align:left;
+  color:#6daa3a;
+  border-bottom:1px solid #1b4332;
+}
+
+td{
+  padding:16px 14px;
+  color:#cde8b0;
+  border-bottom:1px solid #122a1c;
+}
+
+tr:hover{background:#0f2e1c}
+
+/* buttons */
+.pay-btn, .remove-btn{
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:13px;
+  cursor:pointer;
+  background:transparent;
+  border:1px solid;
+  transition: all 0.2s;
+}
+
+.pay-btn{
+  border-color:#2d6a4f;
+  color:#95d45a;
+}
+
+.pay-btn:hover{
+  background:#1b4332;
+}
+
+.remove-btn{
+  border-color:#f09575; /* Bright color when active */
+  color:#f09575;
+}
+
+/* Visual state for disabled remove button */
+.remove-btn:disabled{
+  opacity:.2; 
+  border-color: #444;
+  color: #666;
+  cursor:not-allowed;
+}
+
+/* paid text */
+.paid{
+  color:#95d45a;
+  font-size:13px;
+  font-weight: 500;
+}
+
+/* animation */
+.fade-out{
+  opacity:0;
+  transform:translateX(30px);
+  transition:.3s;
+}
+
+.empty{
+  text-align:center;
+  padding:2rem;
+  color:#2d6a4f;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="dash">
+
+  <div class="header">
+    <p class="title"><span>Admin</span> Orders</p>
+    </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Table</th>
+          <th>Item</th>
+          <th>Qty</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+
+const orders=[
+ {id:1,table:5,item:"Paneer Butter Masala",qty:2,price:250,paid:false},
+ {id:2,table:3,item:"Chicken Tikka",qty:1,price:320,paid:false},
+ {id:3,table:7,item:"Dal Makhani",qty:3,price:180,paid:false},
+ {id:4,table:2,item:"Mango Lassi",qty:4,price:90,paid:false},
+];
+
+function render(){
+ const tbody=document.getElementById("tbody");
+ tbody.innerHTML="";
+
+ const active = orders.filter(o => !o.removed);
+
+ if(!active.length){
+   tbody.innerHTML='<tr><td colspan="7" class="empty">No active orders in queue</td></tr>';
+   return;
+ }
+
+ active.forEach(o=>{
+   const tr=document.createElement("tr");
+   tr.id="row-"+o.id;
+
+   tr.innerHTML=`
+     <td>#${o.id}</td>
+     <td>${o.table}</td>
+     <td>${o.item}</td>
+     <td>${o.qty}</td>
+     <td>₹${o.qty*o.price}</td>
+     <td>
+       ${o.paid
+         ? '<span class="paid">✓ Paid</span>'
+         : `<button class="pay-btn" onclick="pay(${o.id})">Mark Paid</button>`
+       }
+     </td>
+     <td>
+       <button class="remove-btn"
+         ${!o.paid ? "disabled" : ""} 
+         onclick="removeOrder(${o.id})">
+         Remove
+       </button>
+     </td>
+   `;
+
+   tbody.appendChild(tr);
+ });
+}
+
+function pay(id){
+ const o=orders.find(x=>x.id===id);
+ if(o) o.paid=true;
+ render();
+}
+
+function removeOrder(id){
+ const o=orders.find(x=>x.id===id);
+ // Double check logic: only remove if paid
+ if(!o || !o.paid) return;
+
+ const row=document.getElementById("row-"+id);
+ row.classList.add("fade-out");
+
+ setTimeout(()=>{
+   o.removed=true;
+   render();
+ },300);
+}
+
+render();
+
+</script>
+
+</body>
+</html>
