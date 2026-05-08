@@ -24,7 +24,7 @@ foreach ($items as $item) {
     $qty       = (int)$item['qty'];
     $price     = (int)$item['price'];
 
-    $sql = "INSERT INTO admin (table_no, item_name, item_cat, qty, price, status)
+    $sql = "INSERT INTO orders (table_no, item_name, item_cat, qty, price, status)
             VALUES ('$table_no', '$item_name', '$item_cat', $qty, $price, 'Pending')";
     $conn->query($sql);
 }

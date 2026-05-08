@@ -412,8 +412,8 @@ function showAlert(icon,alert,msg){
 
   const grandTotal = window._pendingPayment || 0;
 
-  // Save to DB
-  fetch("http://localhost/PROJECT/save_order.php", {
+  // Save to DB this need to be changed frequently
+  fetch("http://10.179.125.230/PROJECT/save_order.php", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
