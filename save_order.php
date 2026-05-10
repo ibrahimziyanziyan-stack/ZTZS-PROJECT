@@ -20,12 +20,12 @@ if (empty($items)) {
 
 foreach ($items as $item) {
     $item_name = $conn->real_escape_string($item['name']);
-    $item_cat  = $conn->real_escape_string($item['cat'] ?? 'Food');
+    
     $qty       = (int)$item['qty'];
     $price     = (int)$item['price'];
 
-    $sql = "INSERT INTO orders (table_no, item_name, item_cat, qty, price, status)
-            VALUES ('$table_no', '$item_name', '$item_cat', $qty, $price, 'Pending')";
+    $sql = "INSERT INTO orders (table_no, item_name, qty, price, status)
+            VALUES ('$table_no', '$item_name', $qty, $price, 'Pending')";
     $conn->query($sql);
 }
 

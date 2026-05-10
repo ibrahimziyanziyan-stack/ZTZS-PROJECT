@@ -698,18 +698,10 @@ function switchTab(event, tabName) {
 
 //nav new area
 
-
-
-
-
-
-
-
-
-
     //cart visibiliy
     function cart_pop(foodname, img, price) {
       currentPrice = price;
+      
       document.getElementById("popup").style.opacity = 1;
       document.getElementById("popup").style.pointerEvents = "all";
       //scroll up
@@ -754,7 +746,8 @@ function switchTab(event, tabName) {
     
       
       if(qty === 0)return;
-     let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    // let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let cart = JSON.parse(localStorage.getItem("cart") || "[]");
      const foodname=document.getElementById("sec1").innerText;
      const imgSrc = document.getElementById("popimg").src;
      const Item_present = cart.find(item => item.name === foodname);

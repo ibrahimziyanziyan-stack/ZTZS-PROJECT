@@ -91,7 +91,6 @@ tr:hover{background:#0f2e1c}
             <td>#<?= $row['id'] ?></td>
             <td>Table <?= $row['table_no'] ?></td>
             <td><?= $row['item_name'] ?></td>
-            <td><?= $row['item_cat'] ?></td>
             <td><?= $row['qty'] ?></td>
             <td>₹<?= $row['price'] ?></td>
             <td>₹<?= $row['qty'] * $row['price'] ?></td>

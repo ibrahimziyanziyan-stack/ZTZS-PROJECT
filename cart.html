@@ -287,6 +287,110 @@ border-bottom: #9aa194 solid 1px;
   display: block;
   margin-top: 8px;
 }
+
+
+/* While you wait box */
+.wait-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(6px);
+  z-index: 1001;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.wait-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.wait-box {
+  background: #1a1a1a;
+  border: 2px solid #95d45a;
+  border-radius: 24px;
+  padding: 24px;
+  width: 300px;
+  text-align: center;
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.wait-title {
+  color: #fdf8f0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  color: #9aa194;
+}
+.wait-subtitle {
+  color: #fdf8f0;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.wait-subtitle span { color: #95d45a; }
+.wait-food-img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 10px;
+  transition: opacity 0.5s ease;
+}
+.wait-food-name {
+  color: #fdf8f0;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.wait-food-price {
+  color: #95d45a;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.wait-btns {
+  display: flex;
+  gap: 10px;
+}
+.wait-back-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: transparent;
+  color: #fdf8f0;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+}
+
+.wait-game-btn{
+  flex: 1;
+  padding: 10px;
+  border-radius: 20px;
+  border: none;
+  background: #95d45a;
+  color: #081c15;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-block;
+  animation: shake 0.5s infinite;
+}
+
+@keyframes shake{
+  0%   { transform: translateX(0) rotate(0deg); }
+  20%  { transform: translateX(-3px) rotate(-2deg); }
+  40%  { transform: translateX(3px) rotate(2deg); }
+  60%  { transform: translateX(-3px) rotate(-2deg); }
+  80%  { transform: translateX(3px) rotate(2deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+.wait-game-btn:active { transform: scale(0.95); }
 </style>
 <body>
   <nav class="navigator">
@@ -330,6 +434,20 @@ border-bottom: #9aa194 solid 1px;
 </section>
     </div>
   </div>
+  <!-- While You Wait Box -->
+<div class="wait-overlay" id="waitOverlay">
+  <div class="wait-box">
+    <p class="wait-title">⏳ Food arrives in <span id="waitTimer">1:00</span></p>
+    <p class="wait-subtitle">Next time, <span>try these!</span></p>
+    <img class="wait-food-img" id="waitFoodImg" src="">
+    <p class="wait-food-name" id="waitFoodName"></p>
+    <p class="wait-food-price" id="waitFoodPrice"></p>
+    <div class="wait-btns">
+      <button class="wait-back-btn" onclick="closeWait()">← Go Back</button>
+      <button class="wait-game-btn" onclick="playGame()">🎮 Play a Game</button>
+    </div>
+  </div>
+</div>
 
   <!--Script tag (js)-->
   <script>
@@ -413,14 +531,13 @@ function showAlert(icon,alert,msg){
   const grandTotal = window._pendingPayment || 0;
 
   // Save to DB this need to be changed frequently
-  fetch("http://10.179.125.230/PROJECT/save_order.php", {
+  fetch("/PROJECT/save_order.php", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       table_no: localStorage.getItem("tableNo") || "1",   // 🔁 change this to your actual table number variable
       items: cart.map(i => ({
         name:  i.name,
-        cat:   i.cat ?? "Food",
         qty:   i.qty,
         price: i.price
       }))
@@ -439,21 +556,102 @@ function showAlert(icon,alert,msg){
       cart = [];
       localStorage.setItem("cart", JSON.stringify(cart));
       clearBody();
-
-      // Auto hide after 3s
+// Auto hide after 3s
       setTimeout(() => {
         document.querySelector(".blur-effect").classList.remove("show");
+        localStorage.setItem("waitingOrder", "true");
+        showWaitBox();
       }, 3000);
+
+    
+      // Auto hide after 3s
+     
     } else {
       alert("Failed to save order. Try again.");
     }
   })
   .catch((err) => alert("Error: " + err.message));
 }
-        
+        // Food suggestions data
+const suggestedFoods = [
+  { name: "Paneer Butter Masala", price: "₹199", img: "https://images.pexels.com/photos/1117862/pexels-photo-1117862.jpeg" },
+  { name: "Chicken Biryani",      price: "₹199", img: "https://wallpaperaccess.com/full/1972917.jpg" },
+  { name: "Mango Lassi",          price: "₹80",  img: "https://img.pikbest.com/photo/20250425/refreshing-orange-juice-splash-with-tropical-fruits_11678781.jpg!w700wp" },
+  { name: "Masala Dosa",          price: "₹70",  img: "https://images.pexels.com/photos/5560763/pexels-photo-5560763.jpeg" },
+  { name: "Veg Momos",            price: "₹250", img: "https://images.pexels.com/photos/4110002/pexels-photo-4110002.jpeg" },
+  { name: "Coke",                 price: "₹99",  img: "https://plus.unsplash.com/premium_photo-1725075086631-b21a5642918b?fm=jpg&q=60&w=3000" },
+];
+
+let waitInterval = null;
+let timerInterval = null;
+let currentFoodIndex = 0;
+
+function showWaitBox() {
+  updateWaitFood(0);
+  document.getElementById("waitOverlay").classList.add("show");
+
+  // Food rotation every 5s
+  waitInterval = setInterval(() => {
+    currentFoodIndex = (currentFoodIndex + 1) % suggestedFoods.length;
+    updateWaitFood(currentFoodIndex);
+  }, 5000);
+
+  // Save end time only if not already saved
+  if(!localStorage.getItem("orderEndTime")) {
+    localStorage.setItem("orderEndTime", Date.now() + 1 * 60 * 1000);
+  }
+
+  // Countdown timer
+  timerInterval = setInterval(() => {
+    let totalSeconds = Math.floor((localStorage.getItem("orderEndTime") - Date.now()) / 1000);
+    if(totalSeconds < 0) totalSeconds = 0;
+
+    const mins = Math.floor(totalSeconds / 60);
+    const secs = totalSeconds % 60;
+    const display = `${mins}:${secs.toString().padStart(2, "0")}`;
+    document.getElementById("waitTimer").textContent = display;
+
+    if(totalSeconds <= 0) {
+      clearInterval(timerInterval);
+      document.querySelector(".wait-title").textContent = "🍽️ Your food will arrive soon.";
+    }
+  }, 1000);
+}
+
+function updateWaitFood(index) {
+  const food = suggestedFoods[index];
+  const img = document.getElementById("waitFoodImg");
+
+  // Fade out
+  img.style.opacity = 0;
+  setTimeout(() => {
+    img.src = food.img;
+    document.getElementById("waitFoodName").textContent = food.name;
+    document.getElementById("waitFoodPrice").textContent = food.price;
+    // Fade in
+    img.style.opacity = 1;
+  }, 500);
+}
+
+function closeWait() {
+  document.getElementById("waitOverlay").classList.remove("show");
+  clearInterval(waitInterval);
+  clearInterval(timerInterval);
+  localStorage.removeItem("waitingOrder");
+  localStorage.removeItem("orderEndTime");
+}
+
+function playGame() {
+  
+  // Opens a fun browser game in new tab
+  window.open("https://www.crazygames.com/game/subway-surfers", "_blank");
+}
    
 // call on load
 clearBody();
+if (localStorage.getItem("waitingOrder") === "true") {
+  showWaitBox();
+}
   </script>
 </body>
 </html>
