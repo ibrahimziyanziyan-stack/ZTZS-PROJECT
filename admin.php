@@ -22,6 +22,14 @@ if(isset($_POST["remove"])) {
 }
 
 $result = $conn->query("SELECT * FROM orders ORDER BY created_at DESC");
+
+// ── ADDED: Stats query ──
+$stats = $conn->query("SELECT COUNT(*) as total_orders, SUM(qty * price) as total_revenue FROM orders");
+$statsRow = $stats->fetch_assoc();
+$totalOrders = $statsRow['total_orders'];
+$totalRevenue = $statsRow['total_revenue'] ?? 0;
+$today = date("D, d M Y");
+// ────────────────────────
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -40,6 +48,15 @@ body{background:#081c15;min-height:100vh;font-family:'Outfit',sans-serif;padding
 .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
 .refresh-btn{padding:8px 20px;background:#95d45a;border:none;border-radius:20px;cursor:pointer;font-weight:bold;color:#081c15;}
 .logout-btn{padding:8px 20px;background:transparent;border:1px solid #f09575;color:#f09575;border-radius:20px;cursor:pointer;font-size:13px;}
+
+/* ── ADDED: Stat card styles ── */
+.stats{display:flex;gap:1.2rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+.stat-card{flex:1;min-width:160px;background:#0a2318;border:1px solid #1b4332;border-radius:12px;padding:1.2rem 1.5rem;}
+.stat-label{color:#6daa3a;font-size:13px;margin-bottom:6px;}
+.stat-value{color:#fff;font-size:24px;font-weight:700;}
+.stat-value span{color:#95d45a;}
+/* ───────────────────────────── */
+
 .tbl-wrap{border:1px solid #1b4332;border-radius:12px;background:#0a2318;overflow:hidden;}
 table{width:100%;border-collapse:collapse;font-size:15px;}
 th{padding:14px;text-align:left;color:#6daa3a;border-bottom:1px solid #1b4332;}
@@ -68,6 +85,23 @@ tr:hover{background:#0f2e1c}
     </form>
   </div>
 
+  <!-- ── ADDED: Stat cards ── -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">📅 Today</div>
+      <div class="stat-value" style="font-size:16px;color:#cde8b0"><?= $today ?></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">🧾 Total Orders</div>
+      <div class="stat-value"><span><?= $totalOrders ?></span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">💰 Total Revenue</div>
+      <div class="stat-value">₹<span><?= number_format($totalRevenue, 2) ?></span></div>
+    </div>
+  </div>
+  <!-- ───────────────────────── -->
+
   <div class="tbl-wrap">
     <table>
       <thead>
@@ -75,7 +109,7 @@ tr:hover{background:#0f2e1c}
           <th>ID</th>
           <th>Table</th>
           <th>Item</th>
-          <th>Category</th>
+         
           <th>Qty</th>
           <th>Price</th>
           <th>Total</th>
@@ -91,6 +125,7 @@ tr:hover{background:#0f2e1c}
             <td>#<?= $row['id'] ?></td>
             <td>Table <?= $row['table_no'] ?></td>
             <td><?= $row['item_name'] ?></td>
+            
             <td><?= $row['qty'] ?></td>
             <td>₹<?= $row['price'] ?></td>
             <td>₹<?= $row['qty'] * $row['price'] ?></td>
